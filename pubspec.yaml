@@ -39,6 +39,11 @@ dependencies:
   go_router: ^17.5.0
   intl: ^0.20.3
   table_calendar: ^3.3.0
+  excel: ^4.0.6
+  pdf: ^3.12.0
+  printing: ^5.14.3
+  path_provider: ^2.1.6
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

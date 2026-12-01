@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
 import '../employees/employee_detail_screen.dart';
+import 'reports_screen.dart';
 
 class BalanceRow {
   const BalanceRow({
@@ -143,6 +144,17 @@ class _BalancesScreenState extends ConsumerState<BalancesScreen> {
                     label: const Text('Owing only'),
                     selected: _owingOnly,
                     onSelected: (v) => setState(() => _owingOnly = v),
+                  ),
+                  ActionChip(
+                    avatar: const Icon(Icons.summarize_outlined, size: 18),
+                    label: const Text('Monthly report & export'),
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const ReportsScreen(),
+                        ),
+                      );
+                    },
                   ),
                 ],
               ),

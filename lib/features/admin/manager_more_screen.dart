@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../reports/reports_screen.dart';
 import 'audit_log_screen.dart';
 import 'departments_screen.dart';
 import 'holidays_screen.dart';
@@ -21,6 +22,14 @@ class ManagerMoreScreen extends StatelessWidget {
         Card(
           child: Column(
             children: [
+              ListTile(
+                leading: const Icon(Icons.summarize_outlined),
+                title: const Text('Monthly reports & export'),
+                subtitle: const Text('Daily counts, statements, refunds, Excel & PDF'),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _open(context, const ReportsScreen()),
+              ),
+              const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.business_outlined),
                 title: const Text('Departments'),
