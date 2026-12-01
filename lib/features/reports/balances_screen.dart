@@ -69,7 +69,22 @@ class _BalancesScreenState extends ConsumerState<BalancesScreen> {
 
     return balancesAsync.when(
       loading: () => const Center(child: CircularProgressIndicator()),
-      error: (e, _) => Center(child: Text(friendlyError(e))),
+      error: (e, _) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(friendlyError(e), textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              FilledButton(
+                onPressed: () => ref.invalidate(balancesProvider),
+                child: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      ),
       data: (all) {
         final departments = <String>{
           for (final r in all)

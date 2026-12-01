@@ -53,9 +53,11 @@ class _BulkImportScreenState extends ConsumerState<BulkImportScreen> {
   }
 
   void _loadExample() {
-    const sample = 'name,emp_code,phone,department\n'
-        'Rahim Ahmed,E101,01711000001,IT\n'
-        'Karim Hasan,E102,01811000002,IT\n';
+    final depts = ref.read(departmentsProvider).value ?? const [];
+    final dept = depts.isNotEmpty ? depts.first.name : '';
+    final sample = 'name,emp_code,phone,department\n'
+        'Rahim Ahmed,E101,01711000001,$dept\n'
+        'Karim Hasan,E102,01811000002,$dept\n';
     _csv.text = sample;
     _onCsvChanged(sample);
   }

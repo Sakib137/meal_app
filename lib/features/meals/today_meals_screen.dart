@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/utils.dart';
+import '../reports/balances_screen.dart';
 
 class DayMeal {
   const DayMeal({
@@ -109,6 +110,7 @@ class _TodayMealsScreenState extends ConsumerState<TodayMealsScreen> {
             },
           );
       ref.invalidate(dayMealsProvider(_key));
+      ref.invalidate(balancesProvider);
       _toast('${meal.name} updated');
     } catch (e) {
       _toast(friendlyError(e));
@@ -191,17 +193,41 @@ class _TodayMealsScreenState extends ConsumerState<TodayMealsScreen> {
         Expanded(
           child: mealsAsync.when(
             loading: () => const Center(child: CircularProgressIndicator()),
-            error: (e, _) => Center(child: Text(friendlyError(e))),
+            error: (e, _) => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(friendlyError(e), textAlign: TextAlign.center),
+                    const SizedBox(height: 8),
+                    FilledButton(
+                      onPressed: () => ref.invalidate(dayMealsProvider(_key)),
+                      child: const Text('Retry'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
             data: (all) {
               if (all.isEmpty) {
-                return const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text(
-                      'No meal records for this date.\n'
-                      'It may be a weekend, a holiday, or not generated yet.',
-                      textAlign: TextAlign.center,
-                    ),
+                return RefreshIndicator(
+                  onRefresh: () async {
+                    ref.invalidate(dayMealsProvider(_key));
+                    await ref.read(dayMealsProvider(_key).future);
+                  },
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    children: const [
+                      Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Text(
+                          'No meal records for this date.\n'
+                          'It may be a weekend, a holiday, or not generated yet.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }

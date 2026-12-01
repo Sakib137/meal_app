@@ -247,7 +247,22 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
           Expanded(
             child: employeesAsync.when(
               loading: () => const Center(child: CircularProgressIndicator()),
-              error: (e, _) => Center(child: Text(friendlyError(e))),
+              error: (e, _) => Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(friendlyError(e), textAlign: TextAlign.center),
+                      const SizedBox(height: 8),
+                      FilledButton(
+                        onPressed: () => ref.invalidate(employeesProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
               data: (all) {
                 final q = _search.trim().toLowerCase();
                 final shown = all.where((e) {
@@ -262,7 +277,21 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                 }).toList();
 
                 if (shown.isEmpty) {
-                  return const Center(child: Text('No employees found.'));
+                  return RefreshIndicator(
+                    onRefresh: () async {
+                      ref.invalidate(employeesProvider);
+                      await ref.read(employeesProvider.future);
+                    },
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: const [
+                        Padding(
+                          padding: EdgeInsets.all(32),
+                          child: Center(child: Text('No employees found.')),
+                        ),
+                      ],
+                    ),
+                  );
                 }
 
                 return RefreshIndicator(
