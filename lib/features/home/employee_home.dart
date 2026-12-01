@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:table_calendar/table_calendar.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
@@ -219,14 +220,39 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(_tabIndex == 0 ? 'My meals' : 'Statement & payments'),
+        titleSpacing: 14,
+        title: Row(
+          children: [
+            const MjLogoMark(size: 32),
+            const SizedBox(width: 10),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(_tabIndex == 0 ? 'My Meals' : 'Statement'),
+                const Text(
+                  AppBrand.companyName,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                    color: AppBrand.textMuted,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_rounded),
             onPressed: () => ref.read(supabaseProvider).auth.signOut(),
           ),
         ],
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1),
+        ),
       ),
       body: _tabIndex == 0
           ? _buildMealsTab(context)
@@ -282,61 +308,126 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(14),
               children: [
-                // Welcome + balance
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
+                // Executive M&J Group balance hero card
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: AppBrand.heroGradient,
+                    borderRadius: BorderRadius.circular(18),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppBrand.navy.withValues(alpha: 0.18),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.me.name,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  [
+                                    widget.me.empCode,
+                                    if (widget.me.departmentName != null)
+                                      widget.me.departmentName!,
+                                  ].join(' · '),
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                    fontSize: 12.5,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 5,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppBrand.bronze.withValues(alpha: 0.55),
+                              ),
+                            ),
+                            child: const Text(
+                              'M&J Meal',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'CURRENT BALANCE',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      balanceAsync.when(
+                        loading: () => const Text(
+                          '...',
+                          style: TextStyle(color: Colors.white, fontSize: 26),
+                        ),
+                        error: (e, _) => Text(
+                          friendlyError(e),
+                          style: const TextStyle(color: Colors.white),
+                        ),
+                        data: (b) {
+                          final nextDue = (fee - b).clamp(0.0, double.infinity);
+                          return Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Hello, ${widget.me.name}',
-                                style: theme.textTheme.titleMedium,
-                              ),
-                              if (widget.me.departmentName != null)
-                                Text(
-                                  widget.me.departmentName!,
-                                  style: theme.textTheme.bodySmall,
+                                taka(b),
+                                style: TextStyle(
+                                  color: b < 0
+                                      ? const Color(0xFFFCA5A5)
+                                      : Colors.white,
+                                  fontSize: 30,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: -0.5,
                                 ),
-                              const SizedBox(height: 8),
-                              Text('Balance', style: theme.textTheme.labelMedium),
-                              balanceAsync.when(
-                                loading: () => const Text('...'),
-                                error: (e, _) => Text(friendlyError(e)),
-                                data: (b) {
-                                  final nextDue =
-                                      (fee - b).clamp(0.0, double.infinity);
-                                  return Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        taka(b),
-                                        style: theme.textTheme.headlineSmall
-                                            ?.copyWith(
-                                          color: b < 0
-                                              ? theme.colorScheme.error
-                                              : theme.colorScheme.primary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                      ),
-                                      Text(
-                                        b < 0
-                                            ? 'Amount owed · Est. next due ${taka(nextDue)}'
-                                            : 'Credit carried forward · Est. next due ${taka(nextDue)}',
-                                        style: theme.textTheme.bodySmall,
-                                      ),
-                                    ],
-                                  );
-                                },
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                b < 0
+                                    ? 'Amount owed · Est. next due ${taka(nextDue)}'
+                                    : 'Credit carried forward · Est. next due ${taka(nextDue)}',
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.82),
+                                  fontSize: 12.5,
+                                ),
                               ),
                             ],
-                          ),
-                        ),
-                      ],
-                    ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 10),

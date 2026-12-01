@@ -181,7 +181,7 @@ Future<Uint8List> buildMonthlyPdfBytes(MonthlyReportBundle report) async {
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
               pw.Text(
-                'Meal Management - ${monthLabel(report.month)}',
+                'M&J Group - Meal Report (${monthLabel(report.month)})',
                 style: pw.TextStyle(
                   fontSize: 16,
                   fontWeight: pw.FontWeight.bold,
@@ -362,7 +362,7 @@ Future<void> exportReportExcel(MonthlyReportBundle report) async {
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile(file.path)],
-      subject: 'Meal Report — ${monthLabel(report.month)}',
+      subject: 'M&J Group Meal Report - ${monthLabel(report.month)}',
     ),
   );
 }

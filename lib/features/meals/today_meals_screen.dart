@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
 import '../reports/balances_screen.dart';
@@ -249,20 +250,46 @@ class _TodayMealsScreenState extends ConsumerState<TodayMealsScreen> {
               return Column(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: Wrap(
-                      spacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+                    padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
+                    child: Row(
                       children: [
-                        Chip(label: Text('Taken: $taken')),
-                        Chip(label: Text('Skipped: $skipped')),
-                        Chip(label: Text('Total: ${all.length}')),
-                        FilterChip(
-                          label: const Text('Skipped only'),
-                          selected: _skippedOnly,
-                          onSelected: (v) => setState(() => _skippedOnly = v),
+                        Expanded(
+                          child: StatTile(
+                            label: 'Taken',
+                            value: '$taken',
+                            valueColor: AppBrand.success,
+                            tint: AppBrand.successSoft,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: StatTile(
+                            label: 'Skipped',
+                            value: '$skipped',
+                            valueColor: AppBrand.warning,
+                            tint: AppBrand.warningSoft,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: StatTile(
+                            label: 'Total',
+                            value: '${all.length}',
+                            valueColor: AppBrand.navy,
+                          ),
                         ),
                       ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: FilterChip(
+                        label: const Text('Skipped only'),
+                        selected: _skippedOnly,
+                        onSelected: (v) => setState(() => _skippedOnly = v),
+                      ),
                     ),
                   ),
                   Expanded(

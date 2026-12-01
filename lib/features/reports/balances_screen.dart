@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
 import '../employees/employee_detail_screen.dart';
@@ -147,21 +148,54 @@ class _BalancesScreenState extends ConsumerState<BalancesScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: StatTile(
+                      label: 'Collected',
+                      value: taka(collected),
+                      valueColor: AppBrand.success,
+                      tint: AppBrand.successSoft,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Charged',
+                      value: taka(charged),
+                      valueColor: AppBrand.navy,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: StatTile(
+                      label: 'Owed',
+                      value: taka(owed),
+                      valueColor: owed > 0 ? AppBrand.danger : AppBrand.textPrimary,
+                      tint: owed > 0 ? AppBrand.dangerSoft : Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
               child: Wrap(
                 spacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Chip(label: Text('Collected: ${taka(collected)}')),
-                  Chip(label: Text('Charged: ${taka(charged)}')),
-                  Chip(label: Text('Owed: ${taka(owed)}')),
                   FilterChip(
                     label: const Text('Owing only'),
                     selected: _owingOnly,
                     onSelected: (v) => setState(() => _owingOnly = v),
                   ),
                   ActionChip(
-                    avatar: const Icon(Icons.summarize_outlined, size: 18),
+                    avatar: const Icon(
+                      Icons.summarize_outlined,
+                      size: 18,
+                      color: AppBrand.navy,
+                    ),
                     label: const Text('Monthly report & export'),
                     onPressed: () {
                       Navigator.of(context).push(

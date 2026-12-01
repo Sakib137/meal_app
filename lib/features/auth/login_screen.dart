@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../core/app_theme.dart';
 import '../../core/phone.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
@@ -69,8 +70,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     setState(() => _loading = true);
     try {
-      // shouldCreateUser: false ensures only pre-approved employees added by
-      // the manager can request an OTP (blocks strangers & protects SMS cost).
       await ref.read(supabaseProvider).auth.signInWithOtp(
             phone: e164,
             shouldCreateUser: false,
@@ -105,7 +104,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
             token: _otp.text.trim(),
             type: OtpType.sms,
           );
-      // On success AuthGate swaps this screen out automatically.
     } catch (e) {
       _toast(friendlyError(e));
     } finally {
@@ -124,145 +122,257 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final verifying = _sentToE164 != null;
 
     return Scaffold(
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 400),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Icon(Icons.restaurant, size: 56, color: theme.colorScheme.primary),
-                const SizedBox(height: 12),
-                Text(
-                  'Meal Manager',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  verifying
-                      ? 'Enter the 6-digit code sent to ${displayBdPhone(_sentToE164)}'
-                      : 'Enter your registered mobile number to receive a one-time code',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 32),
-                if (!verifying)
-                  Form(
-                    key: _phoneFormKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          controller: _phone,
-                          keyboardType: TextInputType.phone,
-                          autofillHints: const [AutofillHints.telephoneNumber],
-                          decoration: const InputDecoration(
-                            labelText: 'Mobile number',
-                            hintText: '01712345678',
-                            prefixIcon: Icon(Icons.phone_android),
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) {
-                              return 'Enter your mobile number';
-                            }
-                            if (normalizeBdPhone(v) == null) {
-                              return 'Enter a valid Bangladesh number (01XXXXXXXXX)';
-                            }
-                            return null;
-                          },
-                          onFieldSubmitted: (_) => _sendOtp(),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _loading ? null : () => _sendOtp(),
-                          child: _loading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Send OTP'),
-                        ),
-                      ],
+      backgroundColor: AppBrand.surfaceBg,
+      body: Column(
+        children: [
+          // Executive M&J Group navy hero banner
+          Container(
+            width: double.infinity,
+            decoration: const BoxDecoration(
+              gradient: AppBrand.heroGradient,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            ),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 34),
+                child: Column(
+                  children: [
+                    const MjLogoMark(size: 68, inverted: true),
+                    const SizedBox(height: 16),
+                    const Text(
+                      'M&J GROUP',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 2.6,
+                      ),
                     ),
-                  )
-                else
-                  Form(
-                    key: _otpFormKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        TextFormField(
-                          controller: _otp,
-                          autofocus: true,
-                          keyboardType: TextInputType.number,
-                          autofillHints: const [AutofillHints.oneTimeCode],
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(6),
-                          ],
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            letterSpacing: 8,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: '6-digit OTP',
-                            hintText: '123456',
-                          ),
-                          validator: (v) {
-                            final t = v?.trim() ?? '';
-                            if (t.length != 6) return 'Enter the 6-digit code';
-                            return null;
-                          },
-                          onFieldSubmitted: (_) => _verifyOtp(),
-                        ),
-                        const SizedBox(height: 20),
-                        FilledButton(
-                          onPressed: _loading ? null : _verifyOtp,
-                          child: _loading
-                              ? const SizedBox(
-                                  height: 20,
-                                  width: 20,
-                                  child: CircularProgressIndicator(strokeWidth: 2),
-                                )
-                              : const Text('Verify & Sign in'),
-                        ),
-                        const SizedBox(height: 12),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            TextButton(
-                              onPressed: _loading ? null : _editPhone,
-                              child: const Text('Change number'),
-                            ),
-                            TextButton(
-                              onPressed: (_loading || _resendCooldown > 0)
-                                  ? null
-                                  : () => _sendOtp(isResend: true),
-                              child: Text(
-                                _resendCooldown > 0
-                                    ? 'Resend in ${_resendCooldown}s'
-                                    : 'Resend OTP',
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
+                    const SizedBox(height: 6),
+                    Text(
+                      AppBrand.subtitle,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.78),
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+
+          // Form card
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        child: Padding(
+                          padding: const EdgeInsets.all(22),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(
+                                verifying ? 'Verify OTP' : 'Sign in',
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppBrand.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                verifying
+                                    ? 'Enter the 6-digit code sent to ${displayBdPhone(_sentToE164)}'
+                                    : 'Enter your registered Bangladesh mobile number to get a one-time code.',
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  color: AppBrand.textMuted,
+                                ),
+                              ),
+                              const SizedBox(height: 22),
+                              if (!verifying)
+                                Form(
+                                  key: _phoneFormKey,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      TextFormField(
+                                        controller: _phone,
+                                        keyboardType: TextInputType.phone,
+                                        autofillHints: const [
+                                          AutofillHints.telephoneNumber,
+                                        ],
+                                        decoration: const InputDecoration(
+                                          labelText: 'Mobile number',
+                                          hintText: '01712345678',
+                                          prefixIcon: Icon(
+                                            Icons.phone_android_rounded,
+                                            color: AppBrand.navy,
+                                          ),
+                                        ),
+                                        validator: (v) {
+                                          if (v == null || v.trim().isEmpty) {
+                                            return 'Enter your mobile number';
+                                          }
+                                          if (normalizeBdPhone(v) == null) {
+                                            return 'Enter a valid Bangladesh number (01XXXXXXXXX)';
+                                          }
+                                          return null;
+                                        },
+                                        onFieldSubmitted: (_) => _sendOtp(),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      FilledButton.icon(
+                                        onPressed: _loading
+                                            ? null
+                                            : () => _sendOtp(),
+                                        icon: _loading
+                                            ? const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white,
+                                                ),
+                                              )
+                                            : const Icon(
+                                                Icons.sms_outlined,
+                                                size: 18,
+                                              ),
+                                        label: const Text('Send OTP'),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                Form(
+                                  key: _otpFormKey,
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.stretch,
+                                    children: [
+                                      TextFormField(
+                                        controller: _otp,
+                                        autofocus: true,
+                                        keyboardType: TextInputType.number,
+                                        autofillHints: const [
+                                          AutofillHints.oneTimeCode,
+                                        ],
+                                        inputFormatters: [
+                                          FilteringTextInputFormatter
+                                              .digitsOnly,
+                                          LengthLimitingTextInputFormatter(6),
+                                        ],
+                                        textAlign: TextAlign.center,
+                                        style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w700,
+                                          letterSpacing: 10,
+                                          color: AppBrand.navy,
+                                        ),
+                                        decoration: const InputDecoration(
+                                          labelText: '6-digit code',
+                                          hintText: '••••••',
+                                        ),
+                                        validator: (v) {
+                                          final t = v?.trim() ?? '';
+                                          if (t.length != 6) {
+                                            return 'Enter the 6-digit code';
+                                          }
+                                          return null;
+                                        },
+                                        onFieldSubmitted: (_) => _verifyOtp(),
+                                      ),
+                                      const SizedBox(height: 20),
+                                      FilledButton(
+                                        onPressed: _loading ? null : _verifyOtp,
+                                        child: _loading
+                                            ? const SizedBox(
+                                                height: 18,
+                                                width: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                  strokeWidth: 2,
+                                                  color: Colors.white,
+                                                ),
+                                              )
+                                            : const Text('Verify & Sign in'),
+                                      ),
+                                      const SizedBox(height: 10),
+                                      Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
+                                        children: [
+                                          TextButton.icon(
+                                            onPressed:
+                                                _loading ? null : _editPhone,
+                                            icon: const Icon(
+                                              Icons.arrow_back,
+                                              size: 16,
+                                            ),
+                                            label: const Text('Change number'),
+                                          ),
+                                          TextButton(
+                                            onPressed: (_loading ||
+                                                    _resendCooldown > 0)
+                                                ? null
+                                                : () =>
+                                                    _sendOtp(isResend: true),
+                                            child: Text(
+                                              _resendCooldown > 0
+                                                  ? 'Resend in ${_resendCooldown}s'
+                                                  : 'Resend OTP',
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.verified_user_outlined,
+                            size: 15,
+                            color: AppBrand.textMuted.withValues(alpha: 0.8),
+                          ),
+                          const SizedBox(width: 6),
+                          const Text(
+                            'Pre-approved M&J Group staff only',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: AppBrand.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
