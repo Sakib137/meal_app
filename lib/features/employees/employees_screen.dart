@@ -6,8 +6,11 @@ import '../../core/phone.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
 import 'bulk_import_screen.dart';
+import 'edit_employee_dialog.dart';
+import 'employee_detail_screen.dart';
 
 enum _EmployeeAction {
+  edit,
   createLogin,
   changePhone,
   toggleActive,
@@ -149,8 +152,29 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
     ref.invalidate(employeesProvider);
   }
 
+  Future<void> _editEmployee(Employee e) async {
+    final me = ref.read(currentEmployeeProvider).value;
+    final changed = await showEditEmployeeDialog(
+      context,
+      ref,
+      e,
+      currentManagerId: me?.id,
+    );
+    if (changed) _toast('Updated ${e.name}');
+  }
+
+  void _openDetail(Employee e) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => EmployeeDetailScreen(employeeId: e.id),
+      ),
+    );
+  }
+
   void _onAction(Employee e, _EmployeeAction action) {
     switch (action) {
+      case _EmployeeAction.edit:
+        _editEmployee(e);
       case _EmployeeAction.createLogin:
         _createLoginForExisting(e);
       case _EmployeeAction.changePhone:
@@ -262,18 +286,32 @@ class _EmployeesScreenState extends ConsumerState<EmployeesScreen> {
                         if (!e.active) 'inactive',
                       ].join(' · ');
                       return ListTile(
-                        enabled: e.active,
+                        onTap: () => _openDetail(e),
                         leading: CircleAvatar(
+                          backgroundColor: e.active
+                              ? null
+                              : Theme.of(context).colorScheme.surfaceContainerHighest,
                           child: Text(
                             e.name.isEmpty ? '?' : e.name[0].toUpperCase(),
                           ),
                         ),
-                        title: Text(e.name),
+                        title: Text(
+                          e.name,
+                          style: e.active
+                              ? null
+                              : TextStyle(
+                                  color: Theme.of(context).disabledColor,
+                                ),
+                        ),
                         subtitle: Text(details),
                         trailing: PopupMenuButton<_EmployeeAction>(
                           enabled: !_busy,
                           onSelected: (a) => _onAction(e, a),
                           itemBuilder: (_) => [
+                            const PopupMenuItem(
+                              value: _EmployeeAction.edit,
+                              child: Text('Edit details'),
+                            ),
                             if (!e.hasLogin)
                               const PopupMenuItem(
                                 value: _EmployeeAction.createLogin,

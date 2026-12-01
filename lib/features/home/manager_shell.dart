@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models.dart';
 import '../../core/providers.dart';
+import '../admin/manager_more_screen.dart';
 import '../employees/employees_screen.dart';
 import '../meals/today_meals_screen.dart';
 import '../payments/payments_screen.dart';
 import '../reports/balances_screen.dart';
 
-/// The manager's app: four tabs along the bottom.
+/// The manager's app: five tabs along the bottom.
 class ManagerShell extends ConsumerStatefulWidget {
   const ManagerShell({super.key, required this.me});
 
@@ -21,7 +22,7 @@ class ManagerShell extends ConsumerStatefulWidget {
 class _ManagerShellState extends ConsumerState<ManagerShell> {
   int _index = 0;
 
-  static const _titles = ['Meals', 'Employees', 'Payments', 'Balances'];
+  static const _titles = ['Meals', 'Employees', 'Payments', 'Balances', 'More'];
 
   Widget _body() {
     switch (_index) {
@@ -31,8 +32,10 @@ class _ManagerShellState extends ConsumerState<ManagerShell> {
         return const EmployeesScreen();
       case 2:
         return PaymentsScreen(me: widget.me);
-      default:
+      case 3:
         return const BalancesScreen();
+      default:
+        return const ManagerMoreScreen();
     }
   }
 
@@ -67,6 +70,7 @@ class _ManagerShellState extends ConsumerState<ManagerShell> {
             icon: Icon(Icons.account_balance_wallet),
             label: 'Balances',
           ),
+          NavigationDestination(icon: Icon(Icons.tune), label: 'More'),
         ],
       ),
     );

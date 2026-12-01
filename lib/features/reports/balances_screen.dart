@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers.dart';
 import '../../core/utils.dart';
+import '../employees/employee_detail_screen.dart';
 
 class BalanceRow {
   const BalanceRow({
@@ -169,6 +170,15 @@ class _BalancesScreenState extends ConsumerState<BalancesScreen> {
                           // Next payment = monthly fee minus any credit (never below 0).
                           final nextDue = (fee - r.balance).clamp(0, double.infinity);
                           return ListTile(
+                            onTap: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => EmployeeDetailScreen(
+                                    employeeId: r.employeeId,
+                                  ),
+                                ),
+                              );
+                            },
                             title: Text(r.name),
                             subtitle: Text(
                               [

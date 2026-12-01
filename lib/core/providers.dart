@@ -47,13 +47,23 @@ final employeesProvider =
   return rows.map(Employee.fromMap).toList();
 });
 
+/// All key/value settings from the settings table.
+final settingsMapProvider =
+    FutureProvider.autoDispose<Map<String, String>>((ref) async {
+  final rows = await ref.watch(supabaseProvider).from('settings').select();
+  return {
+    for (final r in rows) r['key'] as String: r['value'] as String,
+  };
+});
+
 /// The monthly fee from the settings table (2500 by default).
 final monthlyFeeProvider = FutureProvider.autoDispose<double>((ref) async {
-  final row = await ref
-      .watch(supabaseProvider)
-      .from('settings')
-      .select('value')
-      .eq('key', 'monthly_fee')
-      .maybeSingle();
-  return row == null ? 2500 : double.parse(row['value'] as String);
+  final map = await ref.watch(settingsMapProvider.future);
+  return double.tryParse(map['monthly_fee'] ?? '') ?? 2500;
+});
+
+/// The per-meal rate from the settings table (100 by default).
+final perMealRateProvider = FutureProvider.autoDispose<double>((ref) async {
+  final map = await ref.watch(settingsMapProvider.future);
+  return double.tryParse(map['per_meal_rate'] ?? '') ?? 100;
 });
