@@ -156,26 +156,37 @@ class _SplashBody extends StatelessWidget {
                                   letterSpacing: 3.2,
                                 ),
                               ),
-                              const SizedBox(height: 10),
+                              const SizedBox(height: 8),
+                              Text(
+                                AppBrand.slogan,
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                  fontSize: 13.5,
+                                  fontStyle: FontStyle.italic,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 14),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
+                                  horizontal: 16,
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withValues(alpha: 0.12),
                                   borderRadius: BorderRadius.circular(20),
                                   border: Border.all(
-                                    color: AppBrand.bronze.withValues(alpha: 0.55),
+                                    color: AppBrand.bronze.withValues(alpha: 0.6),
                                   ),
                                 ),
                                 child: const Text(
-                                  'Meal Management System',
+                                  'MEAL MANAGEMENT',
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w500,
-                                    letterSpacing: 0.4,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 1.6,
                                   ),
                                 ),
                               ),
@@ -205,7 +216,7 @@ class _SplashBody extends StatelessWidget {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              'IT SECTION · DHAKA',
+                              'DHAKA · BANGLADESH',
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.65),
                                 fontSize: 11,

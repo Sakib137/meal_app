@@ -147,18 +147,44 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       'M&J GROUP',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 22,
+                        fontSize: 23,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 2.6,
+                        letterSpacing: 2.8,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      AppBrand.subtitle,
+                      AppBrand.slogan,
+                      textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        fontSize: 13.5,
+                        color: Colors.white.withValues(alpha: 0.86),
+                        fontSize: 13,
+                        fontStyle: FontStyle.italic,
                         fontWeight: FontWeight.w500,
+                        letterSpacing: 0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: AppBrand.bronze.withValues(alpha: 0.65),
+                        ),
+                      ),
+                      child: const Text(
+                        'MEAL MANAGEMENT',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                        ),
                       ),
                     ),
                   ],

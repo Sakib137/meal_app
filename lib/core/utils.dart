@@ -15,8 +15,8 @@ DateTime dhakaToday([DateTime? now]) {
   return DateTime(n.year, n.month, n.day);
 }
 
-/// Changes for today close at 1:00 PM Dhaka.
-const employeeCutoffHour = 13;
+/// Changes for today close at 11:00 AM Dhaka.
+const employeeCutoffHour = 11;
 
 /// 2026-11-22, the format the database expects for date columns.
 String dbDate(DateTime d) => DateFormat('yyyy-MM-dd').format(d);
@@ -29,7 +29,7 @@ String monthLabel(DateTime d) => DateFormat('MMMM yyyy').format(d);
 String taka(num v) => 'Tk ${NumberFormat('#,##0.##').format(v)}';
 
 /// Mirrors the database rule in set_my_meal(): an employee may change a meal
-/// on any future date, or on today before 1 PM Dhaka time. The server still
+/// on any future date, or on today before 11:00 AM Dhaka time. The server still
 /// enforces this; the app only uses it to enable or disable the switch.
 bool employeeCanEdit(DateTime date, {DateTime? now}) {
   final today = dhakaToday(now);

@@ -92,7 +92,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         error: (e, _) => Center(child: Text(friendlyError(e))),
         data: (map) {
           _populate(map);
-          final cutoff = map['employee_cutoff'] ?? '13:00';
+          final cutoff = map['employee_cutoff'] ?? '11:00';
           final lockTime = map['day_lock'] ?? '18:00';
 
           return ListView(
@@ -204,7 +204,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         style: theme.textTheme.titleSmall,
                       ),
                       const SizedBox(height: 6),
-                      Text('Employee cutoff: $cutoff (1:00 PM Dhaka)'),
+                      Text('Employee cutoff: $cutoff (11:00 AM Dhaka)'),
                       Text('Daily lock time: $lockTime (6:00 PM Dhaka)'),
                       const Text('Weekends: Friday & Saturday'),
                     ],

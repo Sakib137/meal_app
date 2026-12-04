@@ -3,8 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/app_theme.dart';
 import '../../core/models.dart';
-import '../../core/providers.dart';
 import '../admin/manager_more_screen.dart';
+import '../auth/sign_out_helper.dart';
 import '../employees/employees_screen.dart';
 import '../meals/today_meals_screen.dart';
 import '../payments/payments_screen.dart';
@@ -86,7 +86,7 @@ class _ManagerShellState extends ConsumerState<ManagerShell> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout_rounded),
-            onPressed: () => ref.read(supabaseProvider).auth.signOut(),
+            onPressed: () => confirmAndSignOut(context, ref),
           ),
         ],
         bottom: const PreferredSize(

@@ -21,19 +21,19 @@ void main() {
     });
   });
 
-  group('employeeCanEdit (1 PM rule)', () {
+  group('employeeCanEdit (11 AM rule)', () {
     final today = DateTime(2026, 12, 1);
 
-    test('today before 1 PM is editable', () {
-      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 12, 59)), isTrue);
+    test('today before 11 AM is editable', () {
+      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 10, 59)), isTrue);
     });
 
-    test('today at exactly 1:00 PM is closed', () {
-      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 13, 0)), isFalse);
+    test('today at exactly 11:00 AM is closed', () {
+      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 11, 0)), isFalse);
     });
 
-    test('today in the evening is closed', () {
-      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 18)), isFalse);
+    test('today in the afternoon is closed', () {
+      expect(employeeCanEdit(today, now: dhaka(2026, 12, 1, 12, 30)), isFalse);
     });
 
     test('tomorrow is editable even late at night', () {

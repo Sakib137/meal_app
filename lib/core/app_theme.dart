@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 abstract final class AppBrand {
   static const companyName = 'M&J Group';
   static const appName = 'M&J Meal';
-  static const subtitle = 'IT Section · Meal Management';
+  static const slogan = 'Passion Makes Innovation · Since 1963';
+  static const subtitle = 'Meal Management';
 
   static const navy = Color(0xFF063563);
   static const navyDark = Color(0xFF042242);

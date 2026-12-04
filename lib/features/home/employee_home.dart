@@ -6,6 +6,7 @@ import '../../core/app_theme.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils.dart';
+import '../auth/sign_out_helper.dart';
 import 'employee_statement_tab.dart';
 
 class MyMeal {
@@ -95,7 +96,7 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
   }
 
-  /// Calls the server function that enforces the 1:00 PM Dhaka rule.
+  /// Calls the server function that enforces the 11:00 AM Dhaka rule.
   Future<void> _setMeals(
     DateTime from,
     DateTime to,
@@ -191,7 +192,7 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
     if (!employeeCanEdit(day)) {
       _toast(
         day == today
-            ? 'Changes closed at 1:00 PM. Contact the manager if needed.'
+            ? 'Changes closed at 11:00 AM. Contact the manager if needed.'
             : 'Past days cannot be changed.',
       );
       return;
@@ -208,8 +209,8 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
     if (day.isBefore(today) || (day == today && !employeeCanEdit(day))) {
       _toast(
         day == today
-            ? 'Changes closed at 1:00 PM.'
-            : 'Select today (before 1:00 PM) or a future date for leave.',
+            ? 'Changes closed at 11:00 AM.'
+            : 'Select today (before 11:00 AM) or a future date for leave.',
       );
       return;
     }
@@ -246,7 +247,7 @@ class _EmployeeHomeState extends ConsumerState<EmployeeHome> {
           IconButton(
             tooltip: 'Sign out',
             icon: const Icon(Icons.logout_rounded),
-            onPressed: () => ref.read(supabaseProvider).auth.signOut(),
+            onPressed: () => confirmAndSignOut(context, ref),
           ),
         ],
         bottom: const PreferredSize(
@@ -713,7 +714,7 @@ class _SelectedDayInfo extends StatelessWidget {
         : canEdit
             ? 'Editable · tap calendar date to toggle'
             : (meal.date == dhakaToday()
-                ? 'Changes closed at 1:00 PM'
+                ? 'Changes closed at 11:00 AM'
                 : 'Read-only');
 
     return Card(
@@ -773,8 +774,8 @@ class _TodayCard extends StatelessWidget {
     final helper = m.locked
         ? 'Today is locked (${taka(m.rateApplied ?? 0)}).'
         : canEdit
-            ? 'You can change this until 1:00 PM (Dhaka).'
-            : 'Changes closed at 1:00 PM. Contact the manager if needed.';
+            ? 'You can change this until 11:00 AM (Dhaka).'
+            : 'Changes closed at 11:00 AM. Contact the manager if needed.';
 
     return Card(
       child: SwitchListTile(
